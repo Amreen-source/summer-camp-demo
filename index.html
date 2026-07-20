@@ -1,0 +1,775 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>EV Charging Demand Forecasting</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f9f7;
+            color: #17352d;
+            line-height: 1.6;
+        }
+
+        nav {
+            min-height: 70px;
+            padding: 0 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            border-bottom: 1px solid #dce9e4;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            color: #087f5b;
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: #365f53;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover {
+            color: #087f5b;
+        }
+
+        .hero {
+            min-height: 80vh;
+            padding: 90px 7%;
+            display: grid;
+            grid-template-columns: 1.5fr 0.8fr;
+            align-items: center;
+            gap: 55px;
+            color: white;
+            background:
+                linear-gradient(
+                    135deg,
+                    #073b32 0%,
+                    #087f5b 55%,
+                    #1aa179 100%
+                );
+        }
+
+        .label {
+            margin-bottom: 14px;
+            color: #7df0c5;
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            max-width: 850px;
+            margin-bottom: 24px;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            line-height: 1.05;
+        }
+
+        .hero-description {
+            max-width: 760px;
+            margin-bottom: 32px;
+            color: #dcf6ed;
+            font-size: 1.1rem;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 14px 24px;
+            border-radius: 30px;
+            background: white;
+            color: #087f5b;
+            text-decoration: none;
+            font-weight: 800;
+        }
+
+        .hero-card {
+            padding: 35px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-icon {
+            margin-bottom: 18px;
+            font-size: 4rem;
+        }
+
+        .hero-card h2 {
+            margin-bottom: 12px;
+        }
+
+        section {
+            padding: 90px 7%;
+        }
+
+        .alternate {
+            background: #eaf5f1;
+        }
+
+        .section-heading {
+            max-width: 800px;
+            margin: 0 auto 50px;
+            text-align: center;
+        }
+
+        .section-heading h2 {
+            margin-bottom: 16px;
+            color: #123f34;
+            font-size: clamp(2rem, 4vw, 3rem);
+        }
+
+        .section-heading p:last-child {
+            color: #5f756e;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .card {
+            padding: 30px;
+            border: 1px solid #dcebe5;
+            border-radius: 18px;
+            background: white;
+            box-shadow: 0 12px 30px rgba(19, 76, 58, 0.07);
+        }
+
+        .card-icon {
+            margin-bottom: 16px;
+            font-size: 2.5rem;
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+            color: #087f5b;
+        }
+
+        .card p {
+            color: #61766f;
+        }
+
+        .statistics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+        }
+
+        .stat {
+            padding: 28px 20px;
+            border-radius: 18px;
+            background: white;
+            text-align: center;
+            border: 1px solid #dcebe5;
+        }
+
+        .stat strong {
+            display: block;
+            margin-bottom: 6px;
+            color: #087f5b;
+            font-size: 2rem;
+        }
+
+        .stat span {
+            color: #60766e;
+        }
+
+        .workflow {
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .workflow-step {
+            flex: 1;
+            max-width: 180px;
+            padding: 24px 16px;
+            border-radius: 16px;
+            background: white;
+            text-align: center;
+            border: 1px solid #dcebe5;
+        }
+
+        .workflow-number {
+            width: 38px;
+            height: 38px;
+            margin: 0 auto 14px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #087f5b;
+            color: white;
+            font-weight: 800;
+        }
+
+        .workflow-step h3 {
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .workflow-step p {
+            color: #61766f;
+            font-size: 0.9rem;
+        }
+
+        .arrow {
+            align-self: center;
+            color: #087f5b;
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+
+        .model-layout {
+            max-width: 1100px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 1fr 180px 1fr;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .model-card {
+            min-height: 330px;
+            padding: 36px;
+            border-radius: 22px;
+            color: white;
+        }
+
+        .teacher {
+            background:
+                linear-gradient(145deg, #113f52, #087f5b);
+        }
+
+        .student {
+            background:
+                linear-gradient(145deg, #087f5b, #23a77f);
+        }
+
+        .model-card h3 {
+            margin-bottom: 22px;
+            font-size: 2rem;
+        }
+
+        .model-card ul {
+            padding-left: 20px;
+        }
+
+        .model-card li {
+            margin-bottom: 12px;
+        }
+
+        .distillation {
+            text-align: center;
+            color: #087f5b;
+            font-weight: 800;
+        }
+
+        .distillation-circle {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 14px;
+            display: grid;
+            place-items: center;
+            border: 3px solid #42cba0;
+            border-radius: 50%;
+            background: #dff8ef;
+            font-size: 1.5rem;
+        }
+
+        .down-arrow {
+            margin-top: 10px;
+            font-size: 2rem;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+        }
+
+        .metric {
+            padding: 28px;
+            border-top: 5px solid #23a77f;
+            border-radius: 18px;
+            background: white;
+            box-shadow: 0 10px 25px rgba(19, 76, 58, 0.07);
+        }
+
+        .metric h3 {
+            margin-bottom: 10px;
+            color: #087f5b;
+            font-size: 1.5rem;
+        }
+
+        .metric p {
+            color: #61766f;
+        }
+
+        .impact-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+        }
+
+        .impact {
+            padding: 28px 20px;
+            border: 1px solid #dcebe5;
+            border-radius: 18px;
+            background: white;
+            text-align: center;
+        }
+
+        .impact span {
+            display: block;
+            margin-bottom: 14px;
+            font-size: 2.5rem;
+        }
+
+        .impact h3 {
+            margin-bottom: 8px;
+            color: #087f5b;
+        }
+
+        .impact p {
+            color: #61766f;
+        }
+
+        .team {
+            padding: 80px 7%;
+            background: #0a4436;
+            color: white;
+            text-align: center;
+        }
+
+        .team h2 {
+            margin-bottom: 16px;
+            font-size: 2.5rem;
+        }
+
+        .team p {
+            max-width: 750px;
+            margin: auto;
+            color: #d7eee6;
+        }
+
+        footer {
+            padding: 26px 7%;
+            background: #062e24;
+            color: #cce5dc;
+            text-align: center;
+        }
+
+        @media (max-width: 950px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+
+            .card-grid,
+            .statistics,
+            .metrics,
+            .impact-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .workflow {
+                flex-direction: column;
+            }
+
+            .workflow-step {
+                max-width: none;
+            }
+
+            .arrow {
+                transform: rotate(90deg);
+            }
+
+            .model-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero,
+            section {
+                padding-left: 5%;
+                padding-right: 5%;
+            }
+
+            .card-grid,
+            .statistics,
+            .metrics,
+            .impact-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="logo">SmartCharge AI</div>
+
+        <div class="nav-links">
+            <a href="#about">About</a>
+            <a href="#data">Data</a>
+            <a href="#workflow">Workflow</a>
+            <a href="#models">Models</a>
+            <a href="#impact">Impact</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div>
+            <p class="label">Summer Research Project</p>
+
+            <h1>
+                EV Charging Demand Forecasting
+                Using Knowledge Distillation
+            </h1>
+
+            <p class="hero-description">
+                This project investigates how a powerful machine-learning
+                model can teach a much smaller model to forecast future
+                electric-vehicle charging demand efficiently.
+            </p>
+
+            <a class="button" href="#about">
+                Explore the Project
+            </a>
+        </div>
+
+        <div class="hero-card">
+            <div class="hero-icon">⚡</div>
+
+            <h2>Smarter Charging Forecasts</h2>
+
+            <p>
+                Predicting hourly electricity demand can help charging
+                operators prepare for busy periods and manage energy
+                resources more effectively.
+            </p>
+        </div>
+    </header>
+
+    <section id="about">
+        <div class="section-heading">
+            <p class="label">Project Overview</p>
+
+            <h2>Why predict EV-charging demand?</h2>
+
+            <p>
+                Electric-vehicle charging demand changes throughout the day.
+                It may be influenced by time, location, weather, electricity
+                prices and driver behavior. Forecasting helps operators plan
+                ahead.
+            </p>
+        </div>
+
+        <div class="card-grid">
+            <article class="card">
+                <div class="card-icon">🚗</div>
+
+                <h3>Growing EV Adoption</h3>
+
+                <p>
+                    More electric vehicles increase the need for reliable
+                    and well-planned charging infrastructure.
+                </p>
+            </article>
+
+            <article class="card">
+                <div class="card-icon">🔋</div>
+
+                <h3>Changing Demand</h3>
+
+                <p>
+                    Charging demand varies by hour, location, weather,
+                    tariffs and historical usage patterns.
+                </p>
+            </article>
+
+            <article class="card">
+                <div class="card-icon">📊</div>
+
+                <h3>Better Planning</h3>
+
+                <p>
+                    Accurate forecasts can support electricity planning,
+                    charging operations and smart-city management.
+                </p>
+            </article>
+        </div>
+    </section>
+
+    <section id="data" class="alternate">
+        <div class="section-heading">
+            <p class="label">Dataset</p>
+
+            <h2>From charging sessions to hourly demand</h2>
+
+            <p>
+                The project uses historical EV-charging information from
+                Jiaxing. Irregular charging sessions are cleaned and
+                transformed into hourly demand records.
+            </p>
+        </div>
+
+        <div class="statistics">
+            <div class="stat">
+                <strong>441K+</strong>
+                <span>Charging sessions</span>
+            </div>
+
+            <div class="stat">
+                <strong>Hourly</strong>
+                <span>Demand representation</span>
+            </div>
+
+            <div class="stat">
+                <strong>Weather</strong>
+                <span>Environmental information</span>
+            </div>
+
+            <div class="stat">
+                <strong>Time</strong>
+                <span>Calendar and historical features</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="workflow">
+        <div class="section-heading">
+            <p class="label">Project Workflow</p>
+
+            <h2>How the forecasting pipeline works</h2>
+        </div>
+
+        <div class="workflow">
+            <div class="workflow-step">
+                <div class="workflow-number">1</div>
+                <h3>Raw Data</h3>
+                <p>Collect historical charging sessions.</p>
+            </div>
+
+            <div class="arrow">→</div>
+
+            <div class="workflow-step">
+                <div class="workflow-number">2</div>
+                <h3>Cleaning</h3>
+                <p>Remove invalid or inconsistent records.</p>
+            </div>
+
+            <div class="arrow">→</div>
+
+            <div class="workflow-step">
+                <div class="workflow-number">3</div>
+                <h3>Hourly Demand</h3>
+                <p>Convert sessions into hourly electricity use.</p>
+            </div>
+
+            <div class="arrow">→</div>
+
+            <div class="workflow-step">
+                <div class="workflow-number">4</div>
+                <h3>Features</h3>
+                <p>Add time, weather, tariffs and past demand.</p>
+            </div>
+
+            <div class="arrow">→</div>
+
+            <div class="workflow-step">
+                <div class="workflow-number">5</div>
+                <h3>Forecasting</h3>
+                <p>Compare teacher and student models.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="models" class="alternate">
+        <div class="section-heading">
+            <p class="label">Knowledge Distillation</p>
+
+            <h2>A small model learns from a larger model</h2>
+
+            <p>
+                The teacher model learns complex patterns. The student model
+                is trained using both the true demand values and guidance
+                produced by the teacher.
+            </p>
+        </div>
+
+        <div class="model-layout">
+            <div class="model-card teacher">
+                <p class="label">Teacher Model</p>
+
+                <h3>Large and Powerful</h3>
+
+                <ul>
+                    <li>Higher model capacity</li>
+                    <li>Learns complex demand patterns</li>
+                    <li>Requires more computation</li>
+                </ul>
+            </div>
+
+            <div class="distillation">
+                <div class="distillation-circle">AI</div>
+
+                <p>Knowledge Transfer</p>
+
+                <div class="down-arrow">↓</div>
+            </div>
+
+            <div class="model-card student">
+                <p class="label">Student Model</p>
+
+                <h3>Small and Efficient</h3>
+
+                <ul>
+                    <li>Fewer model parameters</li>
+                    <li>Faster and easier to deploy</li>
+                    <li>Learns from targets and teacher predictions</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="section-heading">
+            <p class="label">Evaluation</p>
+
+            <h2>How the models are evaluated</h2>
+
+            <p>
+                Several metrics are used to compare predicted demand with
+                actual demand. Lower error values are generally better,
+                while a higher R² value is generally better.
+            </p>
+        </div>
+
+        <div class="metrics">
+            <div class="metric">
+                <h3>WMAPE</h3>
+                <p>
+                    Overall prediction error expressed relative to total
+                    demand.
+                </p>
+            </div>
+
+            <div class="metric">
+                <h3>MAE</h3>
+                <p>
+                    Average absolute difference between actual and predicted
+                    demand.
+                </p>
+            </div>
+
+            <div class="metric">
+                <h3>RMSE</h3>
+                <p>
+                    Measures error while giving more importance to larger
+                    mistakes.
+                </p>
+            </div>
+
+            <div class="metric">
+                <h3>R²</h3>
+                <p>
+                    Indicates how well predictions follow variations in
+                    actual demand.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="impact" class="alternate">
+        <div class="section-heading">
+            <p class="label">Potential Impact</p>
+
+            <h2>Why lightweight forecasting matters</h2>
+        </div>
+
+        <div class="impact-grid">
+            <div class="impact">
+                <span>🏙️</span>
+                <h3>Smart Cities</h3>
+                <p>Support data-driven urban energy systems.</p>
+            </div>
+
+            <div class="impact">
+                <span>⚡</span>
+                <h3>Energy Planning</h3>
+                <p>Prepare infrastructure for changing demand.</p>
+            </div>
+
+            <div class="impact">
+                <span>🚘</span>
+                <h3>Charging Services</h3>
+                <p>Improve charging availability for EV drivers.</p>
+            </div>
+
+            <div class="impact">
+                <span>🌱</span>
+                <h3>Sustainability</h3>
+                <p>Encourage efficient low-carbon transportation.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="team">
+        <p class="label">Project Team</p>
+
+        <h2>Washington University Summer Camp</h2>
+
+        <p>
+            Replace this text with the students' names, supervisor,
+            laboratory, university and summer-camp information.
+        </p>
+    </section>
+
+    <footer>
+        <p>
+            EV Charging Demand Forecasting Using Knowledge Distillation
+        </p>
+    </footer>
+
+</body>
+</html>
